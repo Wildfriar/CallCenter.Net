@@ -1,0 +1,12 @@
+{
+  "name": "callcenter-net",
+  "version": "1.0.0",
+  "private": true,
+  "description": "CallConnect.Net marketing site: static HTML built from data.js + app.js via jsdom.",
+  "scripts": {
+    "build": "node build.js"
+  },
+  "devDependencies": {
+    "jsdom": "^24.1.3"
+  }
+}
