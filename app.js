@@ -385,15 +385,17 @@ document.addEventListener('submit',async e=>{const f=e.target;if(!['pf','jf','cf
  else f.innerHTML=failMsg()});
 
 /* ---------- cookie consent + analytics gate ---------- */
+function ccClearBars(){document.querySelectorAll('#ccBar').forEach(n=>n.remove())}
 (function(){
  if(typeof localStorage==='undefined')return;
+ ccClearBars();
  if(localStorage.getItem('cc_consent')==='yes'){loadAnalytics();return}
  if(localStorage.getItem('cc_consent')==='no')return;
  const bar=document.createElement('div');bar.id='ccBar';bar.setAttribute('role','region');bar.setAttribute('aria-label','Cookie consent');
  bar.innerHTML='<div><b>We use a few cookies.</b> Essential ones to run the site, plus optional analytics so we can improve it. <a href="/cookies">Learn more</a>.</div><div class="ccBtns"><button type="button" class="btn btn-o" id="ccNo">Decline</button><button type="button" class="btn btn-p" id="ccYes">Accept</button></div>';
  document.body.appendChild(bar);
- document.getElementById('ccYes').onclick=()=>{localStorage.setItem('cc_consent','yes');bar.remove();loadAnalytics()};
- document.getElementById('ccNo').onclick=()=>{localStorage.setItem('cc_consent','no');bar.remove()};
+ bar.querySelector('#ccYes').onclick=()=>{localStorage.setItem('cc_consent','yes');ccClearBars();loadAnalytics()};
+ bar.querySelector('#ccNo').onclick=()=>{localStorage.setItem('cc_consent','no');ccClearBars()};
 })();
 function loadAnalytics(){
  if(window.__ccAnalyticsLoaded)return;window.__ccAnalyticsLoaded=true;

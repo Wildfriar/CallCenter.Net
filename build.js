@@ -178,6 +178,7 @@ async function renderOne(route) {
   });
   canonical.setAttribute('href', SITE + route.path);
 
+  doc.querySelectorAll('#ccBar').forEach((n) => n.remove());
   const out = '<!DOCTYPE html>\n' + doc.documentElement.outerHTML;
 
   const outFile =
