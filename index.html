@@ -8,7 +8,17 @@
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
-:root{--navy:#0A2342;--navy2:#123A63;--blue:#1A5FD0;--blue2:#2F80ED;--sky:#EAF2FD;--green:#0FA36B;--green2:#18C08A;--mint:#E6F7EF;--ink:#0F1B2D;--gray:#516173;--line:#E2E8F0;--bg:#F6F9FC;--r:16px;--hd:'Plus Jakarta Sans',system-ui,sans-serif;--bd:'Inter',system-ui,sans-serif;--grad:linear-gradient(135deg,#1A5FD0 0%,#0FA36B 100%)}
+:root{--navy:#0A2342;--navy2:#123A63;--blue:#1A5FD0;--blue2:#2F80ED;--sky:#EAF2FD;--green:#0B8155;--green2:#18C08A;--mint:#E6F7EF;--ink:#0F1B2D;--gray:#48566A;--line:#E2E8F0;--bg:#F6F9FC;--r:16px;--hd:'Plus Jakarta Sans',system-ui,sans-serif;--bd:'Inter',system-ui,sans-serif;--grad:linear-gradient(135deg,#1A5FD0 0%,#0B8155 100%)}
+:focus-visible{outline:3px solid #2F80ED;outline-offset:3px;border-radius:4px}
+.btn:focus-visible{outline-offset:4px}
+/* cookie consent */
+#ccBar{position:fixed;left:16px;right:16px;bottom:16px;z-index:60;background:#fff;color:var(--ink);border:1px solid var(--line);border-radius:18px;box-shadow:0 20px 50px rgba(10,35,66,.18);padding:18px 22px;display:flex;align-items:center;gap:18px;flex-wrap:wrap;font-size:14px;max-width:960px;margin:0 auto}
+#ccBar b{color:var(--navy)}
+#ccBar a{color:var(--blue);text-decoration:underline}
+#ccBar>div:first-child{flex:1;min-width:260px}
+#ccBar .ccBtns{display:flex;gap:10px;flex-wrap:wrap}
+#ccBar .btn{padding:10px 18px;font-size:13px}
+@media(max-width:600px){#ccBar{left:8px;right:8px;bottom:8px;padding:14px 16px}#ccBar .ccBtns{width:100%}#ccBar .btn{flex:1;justify-content:center}}
 *{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;font:16px/1.65 var(--bd);color:var(--ink);background:#fff;-webkit-font-smoothing:antialiased}
 img{max-width:100%;display:block}a{color:var(--blue);text-decoration:none}a:hover{text-decoration:underline}
 h1,h2,h3,h4{font-family:var(--hd);line-height:1.15;color:var(--navy);margin:0 0 .5em;letter-spacing:-.01em}
@@ -27,7 +37,8 @@ header.hd{position:sticky;top:0;z-index:50;background:rgba(255,255,255,.97);back
 nav.mn{display:flex;gap:2px;margin-left:auto}.mi{position:relative}.mi>button,.mi>a{white-space:nowrap;background:none;border:0;font:600 15px var(--hd);color:var(--navy);padding:28px 12px;cursor:pointer;display:flex;align-items:center;gap:5px;text-decoration:none!important}
 .mi>button svg{width:10px;height:10px;transition:transform .2s}.mi:hover>button svg{transform:rotate(180deg)}.mi:hover>button,.mi>a:hover{color:var(--blue)}
 .mega{position:absolute;top:100%;left:50%;transform:translateX(-50%) translateY(8px);background:#fff;border:1px solid var(--line);border-radius:18px;box-shadow:0 24px 60px rgba(10,35,66,.16);padding:26px;display:grid;gap:26px;opacity:0;visibility:hidden;transition:.18s;min-width:240px}
-.mi:hover .mega,.mi:focus-within .mega{opacity:1;visibility:visible;transform:translateX(-50%) translateY(0)}
+.mi:hover .mega,.mi:focus-within .mega,.mi.open .mega{opacity:1;visibility:visible;transform:translateX(-50%) translateY(0)}
+.mi.open>button svg{transform:rotate(180deg)}
 .mega h5{white-space:nowrap;font:700 12px var(--hd);letter-spacing:.1em;text-transform:uppercase;color:var(--green);margin:0 0 10px}.mega a{display:block;color:var(--ink);font-size:14px;padding:5px 0;white-space:nowrap}.mega a:hover{color:var(--blue);text-decoration:none}.mega .all{font-weight:700;color:var(--blue);margin-top:8px}
 .hdr{display:flex;align-items:center;gap:10px}.sbtn{width:42px;height:42px;border-radius:50%;border:1.5px solid var(--line);background:#fff;display:grid;place-items:center;cursor:pointer}.sbtn svg{width:18px;height:18px}
 .burger{display:none;width:44px;height:44px;border:0;background:none;cursor:pointer}.burger span{display:block;height:2px;background:var(--navy);margin:6px 8px;border-radius:2px}

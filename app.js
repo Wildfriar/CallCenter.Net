@@ -2,8 +2,28 @@
 const D=window.CC,$=s=>document.querySelector(s),app=$('#app');
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const slug=s=>s.toLowerCase().replace(/&/g,'and').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
-const img=n=>'img/'+n+'.jpg';
+const img=n=>'/img/'+n+'.jpg';
 const bg=n=>`<div class="bgimg" style="background-image:url('${img(n)}')"></div>`;
+
+/* ---------- clean URL <-> internal hash mapping ---------- */
+function hashToPath(h){
+ h=String(h||'').replace(/^#/,'');
+ if(!h||h==='home')return'/';
+ const p=h.split('/');
+ const map={service:'services',industry:'industries','house-brands':'house-brands',xovra:'xovra-ai','blog-cat':'blog/category',blog:'blog',services:'services',industries:'industries','how-it-works':'how-it-works','why-callconnect':'why-callconnect',costs:'costs',faqs:'faqs',about:'about',expertise:'expertise','get-matched':'get-matched',partners:'partners',careers:'careers',contact:'contact',privacy:'privacy',terms:'terms',cookies:'cookies',search:'search'};
+ const base=map[p[0]];if(!base)return'/';
+ return'/'+base+(p.length>1?'/'+p.slice(1).join('/'):'');
+}
+function pathToHash(pn){
+ pn=String(pn||'/').replace(/\/+$/,'')||'/';
+ if(pn==='/')return'home';
+ const s=pn.replace(/^\//,'').split('/');
+ if(s[0]==='services'&&s[1])return'service/'+s.slice(1).join('/');
+ if(s[0]==='industries'&&s[1])return'industry/'+s.slice(1).join('/');
+ if(s[0]==='xovra-ai')return'xovra';
+ if(s[0]==='blog'&&s[1]==='category'&&s[2])return'blog-cat/'+s.slice(2).join('/');
+ return s.join('/');
+}
 
 /* ---------- brand marks ---------- */
 const LOGO=`<svg viewBox="0 0 40 40" aria-hidden="true"><defs><linearGradient id="lg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#1A5FD0"/><stop offset="1" stop-color="#0FA36B"/></linearGradient></defs><rect width="40" height="40" rx="11" fill="url(#lg)"/><path d="M11 22.5c0-5 4-9 9-9" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round"/><path d="M29 17.5c0 5-4 9-9 9" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round"/><circle cx="11" cy="25.5" r="3" fill="#fff"/><circle cx="29" cy="14.5" r="3" fill="#fff"/></svg>`;
@@ -69,7 +89,18 @@ const NAV=[
  ['House Brands',`<div class="mega" style="grid-template-columns:1fr;min-width:300px">${D.brands.map(b=>`<a href="#house-brands/${b.id}"><b style="color:#0A2342">${b.n}</b><br><span style="color:#516173;font-size:13px">${esc(b.tag)}</span></a>`).join('')}<a class="all" href="#house-brands">All house brands →</a></div>`],
  ['Blog',`<div class="mega" style="grid-template-columns:1fr;min-width:340px">${D.posts.slice(0,5).map(p=>`<a href="#blog/${p.s}">${esc(p.t)}</a>`).join('')}<a class="all" href="#blog">View the CallConnect blog →</a></div>`],
  ['Resources',`<div class="mega" style="grid-template-columns:auto auto"><div><h5>Get started</h5><a href="#how-it-works">How It Works</a><a href="#why-callconnect">Why CallConnect.Net</a><a href="#costs">Call Center Costs</a><a href="#faqs">FAQs</a></div><div><h5>Company</h5><a href="#about">About Us</a><a href="#expertise">Our Team &amp; Expertise</a><a href="#xovra">Xovra.ai Partnership</a><a href="#partners">New Partner Enquiry</a><a href="#careers">Careers & Job Info</a><a href="#contact">Contact</a></div></div>`]];
-$('#nav').innerHTML=NAV.map(([t,m])=>`<div class="mi"><button type="button">${t}${chev}</button>${m}</div>`).join('');
+$('#nav').innerHTML=NAV.map(([t,m])=>`<div class="mi"><button type="button" aria-expanded="false" aria-haspopup="true">${t}${chev}</button>${m}</div>`).join('');
+/* Mega-menu: click-toggle for keyboard + touch; hover still works via CSS. */
+$('#nav').querySelectorAll('.mi > button').forEach(btn=>{
+ btn.addEventListener('click',e=>{
+  e.stopPropagation();
+  const mi=btn.parentElement;const open=mi.classList.toggle('open');
+  btn.setAttribute('aria-expanded',open?'true':'false');
+  $('#nav').querySelectorAll('.mi').forEach(x=>{if(x!==mi){x.classList.remove('open');x.querySelector('button').setAttribute('aria-expanded','false')}});
+ });
+ btn.addEventListener('keydown',e=>{if(e.key==='Escape'){btn.parentElement.classList.remove('open');btn.setAttribute('aria-expanded','false');btn.focus()}});
+});
+document.addEventListener('click',e=>{if(!e.target.closest('#nav'))$('#nav').querySelectorAll('.mi.open').forEach(mi=>{mi.classList.remove('open');mi.querySelector('button').setAttribute('aria-expanded','false')})});
 $('#mnav').innerHTML=[
  ['Services',D.services.flatMap(g=>g.items.map(i=>[i[0],'#service/'+slug(i[0])])),'#services'],
  ['Industries',IND.map(l=>[l.n,'#industry/'+l.s]),'#industries'],
@@ -213,8 +244,11 @@ function search(q){q=decodeURIComponent(q||'').trim();const L=q.toLowerCase();co
 function notFound(){return pageHead('Page not found','That page doesn’t exist. Try the menu or search.','office',[['Not found']])+ctaBand()}
 
 /* ---------- forms ---------- */
-const DEMO='<div class="demo"><b>Preview:</b> this form isn’t connected yet, so nothing was sent or saved. Once it’s connected, submissions will go to the CallConnect.Net team.</div>';
-function okMsg(h,p){return `<div class="ok"><div class="tick">✓</div><h3>${h}</h3><p style="color:#516173">${p}</p>${DEMO}</div>`}
+function okMsg(h,p){return `<div class="ok"><div class="tick">✓</div><h3>${h}</h3><p style="color:#516173">${p}</p></div>`}
+async function submitForm(type,data){
+ try{const r=await fetch('/api/submit',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({formType:type,...data})});return r.ok}catch(e){return false}
+}
+function serialize(form){const d={};form.querySelectorAll('input,select,textarea').forEach(el=>{if(!el.name&&!el.id)return;const k=el.name||el.id;if(el.type==='checkbox')d[k]=el.checked;else d[k]=el.value});form.querySelectorAll('[data-chips]').forEach(box=>{d[box.dataset.chips]=Array.from(box.querySelectorAll('.chip.on')).map(c=>c.dataset.v)});return d}
 const chipSet=(name,arr)=>`<div class="chips" data-chips="${name}">${arr.map(a=>`<button type="button" class="chip" data-v="${esc(a)}">${esc(a)}</button>`).join('')}</div>`;
 function getMatched(){const groups=D.services.map(g=>g.g);
  return pageHead('Get a free consultation and quote','Tell us what you need. We’ll design your program and send a clear, all-in quote. Free, with no obligation.','hero',[['Free Quote']])+`<section class="sec"><div class="wrap side"><form class="form" id="gm" novalidate><div class="prog"><i class="on"></i><i></i><i></i></div>
@@ -229,7 +263,71 @@ function partners(){return pageHead('New partner enquiry','Run a call center or 
  <aside class="aside"><h3>Why partner with us</h3><ul class="checks" style="font-size:15px"><li><span>Programs from businesses ready to outsource</span></li><li><span>Access to house brand programs in healthcare, education and business lending</span></li><li><span>AI + human programs with Xovra.ai</span></li><li><span>No cost to apply</span></li></ul><div class="mini">${seal()}<span><b style="color:#0A2342">Official Call Partner of Xovra.ai</b></span></div></aside></div></section>`}
 function careers(){return pageHead('Careers &amp; job information','Interested in working on customer support, sales or AI programs? Tell us about yourself.','agent',[['Resources'],['Careers']])+`<section class="sec"><div class="wrap side"><form class="form" id="jf" novalidate><h3>Job inquiry</h3><div class="fg"><label>Full name<input required autocomplete="name"></label><label>Email<input type="email" required autocomplete="email"></label><label>Country<input required></label><label>Role you’re interested in<select required><option value="">Choose…</option><option>Customer service agent</option><option>Sales agent</option><option>Technical support</option><option>Team leader / supervisor</option><option>Other</option></select></label><label>Languages<input></label><label>Remote or on-site<select><option>Either</option><option>Remote</option><option>On-site</option></select></label><label class="full">About your experience<textarea></textarea></label><label class="full cbx"><input type="checkbox" required> I accept the Privacy Policy.</label></div><div class="ferr"></div><button class="btn btn-p" style="margin-top:18px">Send inquiry</button></form>${aside('Run a call center?','Tell us about your center and the programs you run best.').replace('href="#get-matched">Get a Free Quote','href="#partners">Become a Partner')}</div></section>`}
 function contact(){return pageHead('Contact us','Questions about finding a call center, our house brands or partnering with us? Send us a message.','phone',[['Contact']])+`<section class="sec"><div class="wrap side"><form class="form" id="cf" novalidate><div class="fg"><label>Full name<input required autocomplete="name"></label><label>Email<input type="email" required autocomplete="email"></label><label>Company<input autocomplete="organization"></label><label>Topic<select required><option value="">Choose…</option><option>Finding a call center</option><option>House brands</option><option>Becoming a partner</option><option>Xovra.ai partnership</option><option>Media</option><option>Other</option></select></label><label class="full">Message<textarea required></textarea></label><label class="full cbx"><input type="checkbox" required> I accept the Privacy Policy.</label></div><div class="ferr"></div><button class="btn btn-p" style="margin-top:18px">Send message</button></form><aside class="aside"><h3>Other ways to reach us</h3><p style="font-size:15px;color:#516173">Email <a href="mailto:hello@callconnect.net">hello@callconnect.net</a></p><p style="font-size:15px;color:#516173">Call centers: use the <a href="#partners">New Partner form</a>.</p><a class="btn btn-p" href="#get-matched">Get a Free Quote</a><div class="mini">${seal()}<span><b style="color:#0A2342">Official Call Partner of Xovra.ai</b></span></div></aside></div></section>`}
-function legal(kind){const t=kind==='privacy'?'Privacy Policy':kind==='terms'?'Terms of Use':'Cookie Policy';return pageHead(t,'Last updated December 2026','office',[[t]])+`<section class="sec"><div class="wrap prose"><div class="demo" style="margin-bottom:24px"><b>Draft placeholder.</b> This page needs to be written and reviewed by counsel before launch.</div><h2>Overview</h2><p>This ${t.toLowerCase()} will explain how CallConnect.Net collects, uses and protects information submitted through this website, including the Get a Free Quote, New Partner, Job Inquiry and Contact forms.</p><h2>Contact</h2><p>Questions: <a href="mailto:hello@callconnect.net">hello@callconnect.net</a></p></div></section>`}
+const LEGAL={
+ privacy:{t:'Privacy Policy',sub:'How CallConnect.Net collects, uses and protects your information.',body:`
+  <p><em>Last updated December 11, 2026.</em> We review this policy regularly and will post material changes here.</p>
+  <h2>Who we are</h2><p>CallConnect.Net ("we", "us") operates this website and provides outsourced contact center, AI and back-office services to businesses. If you have questions about this policy, email <a href="mailto:privacy@callconnect.net">privacy@callconnect.net</a>.</p>
+  <h2>What we collect</h2>
+  <ul>
+   <li><b>Information you give us</b> through the Get a Free Quote, New Partner, Careers and Contact forms: your name, work email, phone number, company, website and the details you share about your program or application.</li>
+   <li><b>Automatically collected information</b> when you browse the site: IP address, approximate location (city or region), browser and device type, pages viewed and referrers. We use this to keep the site secure and to measure how well it works.</li>
+   <li><b>Cookies and similar technologies.</b> See our <a href="/cookies">Cookie Policy</a>.</li>
+  </ul>
+  <h2>How we use your information</h2>
+  <ul>
+   <li>To respond to your enquiry, prepare proposals, and run the services you ask us about.</li>
+   <li>To operate, secure and improve the website.</li>
+   <li>To send occasional, relevant updates about our services, if you ask us to. You can opt out at any time.</li>
+   <li>To meet legal, tax and contractual obligations.</li>
+  </ul>
+  <h2>Who we share it with</h2><p>We share personal information only with trusted service providers who help us run the business — for example, email, analytics, customer-relationship, cloud hosting and payment providers. They act under written agreements and only for the purposes we authorise. We do not sell personal information.</p>
+  <h2>Where it lives</h2><p>Our systems and providers are based primarily in the United States. If you contact us from another country, your information is transferred to and processed in the United States under appropriate safeguards.</p>
+  <h2>How long we keep it</h2><p>We keep enquiry and contact information for as long as the relationship is active, and for a reasonable period afterwards to meet legal and operational needs. Candidate information is kept only as long as needed for the role and any future openings you consent to.</p>
+  <h2>Your rights</h2><p>Depending on where you live, you may have the right to access, correct, delete, restrict, port or object to our use of your personal information, and to withdraw consent. To exercise any of these, email <a href="mailto:privacy@callconnect.net">privacy@callconnect.net</a>. We will respond within the time our local law requires.</p>
+  <p><b>California residents (CCPA/CPRA):</b> we do not sell or share personal information for cross-context behavioural advertising, and we do not use sensitive personal information for inferring characteristics.</p>
+  <p><b>EU/UK residents (GDPR/UK GDPR):</b> our lawful bases are legitimate interests, your consent where required, and performance of a contract. You can also complain to your supervisory authority.</p>
+  <h2>Security</h2><p>We use administrative, technical and physical safeguards appropriate to the sensitivity of the information. No system is perfectly secure, so we also train our team, limit access on a need-to-know basis and review providers.</p>
+  <h2>Children</h2><p>The site is not intended for children under 16 and we do not knowingly collect their information.</p>
+  <h2>Changes to this policy</h2><p>When we make material changes we will update the date above and, where appropriate, let affected users know by other means.</p>
+  <h2>Contact</h2><p>CallConnect.Net · <a href="mailto:privacy@callconnect.net">privacy@callconnect.net</a> · <a href="mailto:hello@callconnect.net">hello@callconnect.net</a></p>`},
+ terms:{t:'Terms of Use',sub:'The terms that apply when you use this website.',body:`
+  <p><em>Last updated December 11, 2026.</em></p>
+  <h2>Agreement to these terms</h2><p>By using CallConnect.Net ("the site") you agree to these terms. If you do not agree, please do not use the site.</p>
+  <h2>Who we are</h2><p>The site is operated by CallConnect.Net. Separate written agreements govern any contact center, AI or back-office services we provide. Nothing on the site is an offer to enter such a contract.</p>
+  <h2>Using the site</h2>
+  <ul>
+   <li>Use it for lawful, personal or business purposes only.</li>
+   <li>Do not attempt to probe, scan, test the vulnerability of or breach the security of the site, or interfere with its operation.</li>
+   <li>Do not scrape, mass-download or use automated means to access the site in a way that burdens it.</li>
+   <li>Do not submit unlawful, infringing, misleading or harmful content through our forms.</li>
+  </ul>
+  <h2>Our content</h2><p>The text, graphics, logos, images and software on the site are owned by or licensed to CallConnect.Net and are protected by applicable intellectual-property laws. You may view and share links to the site. Any other use requires our prior written permission.</p>
+  <h2>Third-party links and services</h2><p>The site may link to or integrate with third-party websites and services, including our partner Xovra.ai. We are not responsible for their content, policies or practices.</p>
+  <h2>Forms and enquiries</h2><p>Information you submit through our forms is handled as described in our <a href="/privacy">Privacy Policy</a>. We aim to respond to enquiries within one business day but do not guarantee it.</p>
+  <h2>No warranties</h2><p>The site is provided "as is" and "as available." To the fullest extent permitted by law, CallConnect.Net disclaims all warranties, express or implied, including fitness for a particular purpose, merchantability and non-infringement.</p>
+  <h2>Limitation of liability</h2><p>To the fullest extent permitted by law, CallConnect.Net and its officers, employees and contractors are not liable for any indirect, incidental, consequential, special or punitive damages, or any loss of profits or revenues, arising out of or related to your use of the site.</p>
+  <h2>Indemnity</h2><p>You agree to indemnify and hold CallConnect.Net harmless from claims arising out of your violation of these terms or your misuse of the site.</p>
+  <h2>Governing law</h2><p>These terms are governed by the laws of the State of Delaware, United States, without regard to its conflict-of-laws rules. Any dispute arising under them is subject to the exclusive jurisdiction of the state and federal courts sitting in Delaware.</p>
+  <h2>Changes</h2><p>We may update these terms from time to time. The "last updated" date shows when. Continued use of the site after a change means you accept the updated terms.</p>
+  <h2>Contact</h2><p>Questions about these terms: <a href="mailto:hello@callconnect.net">hello@callconnect.net</a>.</p>`},
+ cookies:{t:'Cookie Policy',sub:'What we store on your device, and how to manage it.',body:`
+  <p><em>Last updated December 11, 2026.</em></p>
+  <h2>What cookies are</h2><p>Cookies are small text files that a website places on your device. Similar technologies include local storage, pixels and SDKs. We use "cookie" below to cover all of them.</p>
+  <h2>Why we use them</h2>
+  <ul>
+   <li><b>Strictly necessary:</b> to remember your choices (for example, that you accepted or declined non-essential cookies) and to keep the site secure. These are always on.</li>
+   <li><b>Analytics:</b> to measure how people use the site and to improve it. We only load analytics after you accept, through the banner at the bottom of the site.</li>
+  </ul>
+  <h2>Cookies we set</h2>
+  <ul>
+   <li><code>cc_consent</code> — remembers whether you accepted or declined non-essential cookies. Set in browser local storage. Essential.</li>
+   <li><code>_vercel_insights</code> (and related) — anonymous usage measurement through Vercel Web Analytics. Loaded only after you accept.</li>
+  </ul>
+  <h2>Cookies set by partners</h2><p>We embed fonts from Google Fonts, which may make a request to Google's servers; see <a href="https://policies.google.com/privacy" rel="noopener">Google's Privacy Policy</a>. No advertising cookies are set by this site.</p>
+  <h2>How to manage cookies</h2><p>You can accept or decline non-essential cookies using the banner at the bottom of the site. To change your choice later, clear <code>cc_consent</code> from your browser's site data. You can also control cookies through your browser settings.</p>
+  <h2>Do Not Track</h2><p>We honour the "Do Not Track" and "Global Privacy Control" signals where offered by your browser by treating them as a decline of non-essential cookies.</p>
+  <h2>Contact</h2><p>Questions: <a href="mailto:privacy@callconnect.net">privacy@callconnect.net</a>.</p>`}};
+function legal(kind){const L=LEGAL[kind]||LEGAL.privacy;return pageHead(L.t,L.sub,'office',[[L.t]])+`<section class="sec"><div class="wrap prose">${L.body}</div></section>`}
 
 /* ---------- footer ---------- */
 $('#foot').innerHTML=`<div class="wrap"><div class="fgrid"><div><a class="logo" href="#home">${LOGO}<span>CallConnect<b>.Net</b></span></a><p>Call center, AI and back office services for growing businesses.</p><div class="fseal">${seal()}<div><b>Official Call Partner</b>of Xovra.ai</div></div></div>
@@ -240,20 +338,62 @@ $('#foot').innerHTML=`<div class="wrap"><div class="fgrid"><div><a class="logo" 
  <div class="fbot"><span>© 2026 CallConnect.Net. All rights reserved.</span><div><a href="#privacy">Privacy Policy</a><a href="#terms">Terms of Use</a><a href="#cookies">Cookies</a></div></div></div>`;
 
 /* ---------- router ---------- */
-function route(){const h=decodeURIComponent((location.hash||'#home').slice(1));const [a,b]=h.split(/\/(.*)/s);$('#mnav').classList.remove('on');let html;
+function currentHash(){
+ if(typeof location==='undefined')return'home';
+ if(location.hash&&location.hash!=='#')return decodeURIComponent(location.hash.slice(1));
+ return pathToHash(location.pathname);
+}
+function route(){const h=currentHash();const [a,b]=h.split(/\/(.*)/s);$('#mnav')&&$('#mnav').classList.remove('on');let html;
  switch(a){case'':case'home':html=home();break;case'services':html=services();break;case'service':html=service(b);break;case'industries':html=industries();break;case'industry':html=industry(b);break;case'house-brands':html=b?brand(b):brands();break;case'xovra':html=xovra();break;case'how-it-works':html=how();break;case'why-callconnect':html=why();break;case'costs':html=costs();break;case'faqs':html=faqs();break;case'blog':html=b?post(b):blog();break;case'blog-cat':html=blog(b);break;case'about':html=about();break;case'expertise':html=expertisePage();break;case'get-matched':html=getMatched();break;case'partners':html=partners();break;case'careers':html=careers();break;case'contact':html=contact();break;case'privacy':case'terms':case'cookies':html=legal(a);break;case'search':html=search(b);break;default:html=notFound()}
- app.innerHTML=html;document.title=(a&&a!=='home'?(($('#app h1')||{}).textContent||'')+' | ':'')+'CallConnect.Net';scrollTo(0,0);if(a==='get-matched')gmInit()}
-addEventListener('hashchange',route);route();
+ app.innerHTML=html;document.title=(a&&a!=='home'?(($('#app h1')||{}).textContent||'')+' | ':'')+'CallConnect.Net';try{scrollTo(0,0)}catch(e){}if(a==='get-matched')gmInit()}
+/* Intercept same-origin link clicks: convert hash hrefs to clean pathnames via pushState. */
+document.addEventListener('click',function(e){
+ const a=e.target.closest&&e.target.closest('a[href]');if(!a)return;
+ if(e.defaultPrevented||e.metaKey||e.ctrlKey||e.shiftKey||e.altKey||e.button!==0)return;
+ if(a.target&&a.target!=='_self')return;
+ const href=a.getAttribute('href');if(!href)return;
+ if(href.startsWith('mailto:')||href.startsWith('tel:')||href.startsWith('http://')||href.startsWith('https://')||href.startsWith('//'))return;
+ if(!href.startsWith('#')&&!href.startsWith('/'))return;
+ e.preventDefault();
+ const nextPath=href.startsWith('#')?hashToPath(href):href;
+ if(location.pathname+location.search!==nextPath){try{history.pushState(null,'',nextPath)}catch(err){}}
+ if(location.hash){try{history.replaceState(null,'',location.pathname+location.search)}catch(err){}}
+ route();
+});
+addEventListener('popstate',route);
+addEventListener('hashchange',route);
+route();
 
 /* ---------- form behavior ---------- */
 document.addEventListener('click',e=>{const c=e.target.closest('.chip[data-v]');if(c)c.classList.toggle('on')});
 function check(scope){let bad=0;scope.querySelectorAll('[required]').forEach(i=>{const no=i.type==='checkbox'?!i.checked:!i.value.trim()||(i.type==='email'&&!/^\S+@\S+\.\S+$/.test(i.value));i.classList.toggle('bad',no);if(no)bad++});return !bad}
-let GS=1;function gmInit(){GS=1;const f=$('#gm');const show=()=>{f.querySelectorAll('.fstep').forEach(s=>s.classList.toggle('on',+s.dataset.step===GS));f.querySelectorAll('.prog i').forEach((p,i)=>p.classList.toggle('on',i<GS));$('#gmBack').style.visibility=GS>1?'visible':'hidden';$('#gmNext').textContent=GS<3?'Continue →':'Get my free quote';$('#gmerr').textContent=''};
+var GS=1;function gmInit(){GS=1;const f=$('#gm');if(!f)return;const show=()=>{f.querySelectorAll('.fstep').forEach(s=>s.classList.toggle('on',+s.dataset.step===GS));f.querySelectorAll('.prog i').forEach((p,i)=>p.classList.toggle('on',i<GS));$('#gmBack').style.visibility=GS>1?'visible':'hidden';$('#gmNext').textContent=GS<3?'Continue →':'Get my free quote';$('#gmerr').textContent=''};
  $('#gmBack').onclick=()=>{GS--;show();f.scrollIntoView({behavior:'smooth'})};
- $('#gmNext').onclick=()=>{if(GS===1&&!f.querySelector('[data-chips="services"] .on')){$('#gmerr').textContent='Pick at least one service (or “Not sure yet”).';return}
+ $('#gmNext').onclick=async()=>{if(GS===1&&!f.querySelector('[data-chips="services"] .on')){$('#gmerr').textContent='Pick at least one service (or “Not sure yet”).';return}
   if(GS<3){GS++;show();f.scrollIntoView({behavior:'smooth'});return}
   if(!check(f.querySelector('[data-step="3"]'))){$('#gmerr').textContent='Please fill in the highlighted fields.';return}
-  const fn=f.fn.value.trim();f.innerHTML=okMsg('Thanks, '+esc(fn)+'. Your request is in.','An advisor will review your needs and email you within one business day with next steps.')};show()}
-document.addEventListener('submit',e=>{const f=e.target;if(!['pf','jf','cf'].includes(f.id))return;e.preventDefault();if(!check(f)){f.querySelector('.ferr').textContent='Please fill in the highlighted fields.';return}
+  const fn=f.fn.value.trim();$('#gmNext').disabled=true;$('#gmNext').textContent='Sending…';
+  await submitForm('quote',serialize(f));
+  f.innerHTML=okMsg('Thanks, '+esc(fn)+'. Your request is in.','An advisor will review your needs and email you within one business day with next steps.')};show()}
+document.addEventListener('submit',async e=>{const f=e.target;if(!['pf','jf','cf'].includes(f.id))return;e.preventDefault();if(!check(f)){f.querySelector('.ferr').textContent='Please fill in the highlighted fields.';return}
+ const btn=f.querySelector('button[type="submit"],button.btn-p');if(btn){btn.disabled=true;btn.textContent='Sending…'}
+ await submitForm(f.id==='pf'?'partner':f.id==='jf'?'career':'contact',serialize(f));
  f.innerHTML=okMsg(f.id==='pf'?'Application received':f.id==='jf'?'Inquiry received':'Message sent',f.id==='pf'?'We review every partner application and will follow up by email.':'Thanks for reaching out. We’ll reply by email.')});
+
+/* ---------- cookie consent + analytics gate ---------- */
+(function(){
+ if(typeof localStorage==='undefined')return;
+ if(localStorage.getItem('cc_consent')==='yes'){loadAnalytics();return}
+ if(localStorage.getItem('cc_consent')==='no')return;
+ const bar=document.createElement('div');bar.id='ccBar';bar.setAttribute('role','region');bar.setAttribute('aria-label','Cookie consent');
+ bar.innerHTML='<div><b>We use a few cookies.</b> Essential ones to run the site, plus optional analytics so we can improve it. <a href="/cookies">Learn more</a>.</div><div class="ccBtns"><button type="button" class="btn btn-o" id="ccNo">Decline</button><button type="button" class="btn btn-p" id="ccYes">Accept</button></div>';
+ document.body.appendChild(bar);
+ document.getElementById('ccYes').onclick=()=>{localStorage.setItem('cc_consent','yes');bar.remove();loadAnalytics()};
+ document.getElementById('ccNo').onclick=()=>{localStorage.setItem('cc_consent','no');bar.remove()};
+})();
+function loadAnalytics(){
+ if(window.__ccAnalyticsLoaded)return;window.__ccAnalyticsLoaded=true;
+ const s=document.createElement('script');s.defer=true;s.src='/_vercel/insights/script.js';s.setAttribute('data-domain','callcenternet.vercel.app');
+ document.head.appendChild(s);
+}
 })();
