@@ -65,13 +65,13 @@ industries: [
   ['Nonprofit','Donor care, fundraising and volunteer coordination.']]}
 ],
 brands: [
- {id:'hn360', n:'Healthnet360', d:'Healthnet360.com', img:'health', c:'#1A5FD0', tag:'Healthcare and health-related leads',
+ {id:'hn360', n:'Healthnet360', d:'Healthnet360.com', img:'health', c:'#1A5FD0', logo:'healthnet360', tag:'Healthcare and health-related leads',
   desc:'Healthnet360 connects consumers with health coverage, care services and health-related products. Its inbound calls, live transfers and leads are handled by trained CallConnect.Net agents.',
   verts:['Health insurance','Medicare & supplemental','Telehealth','Pharmacy & wellness','Patient scheduling','Senior care']},
- {id:'sc', n:'StudentCarta', d:'StudentCarta.com', img:'students', c:'#0FA36B', tag:'Chart your course. Own your future.',
+ {id:'sc', n:'StudentCarta', d:'StudentCarta.com', img:'students', c:'#0FA36B', logo:'studentcarta', tag:'Chart your course. Own your future.',
   desc:'StudentCarta helps students and parents with education financing, back-to-school planning, enrollment and career next steps. Its inquiries are handled by agents trained in education and student services.',
   verts:['Student financing','Back to school','College enrollment','Career training','Refinancing','Parent support']},
- {id:'911biz', n:'911BusinessLoans', d:'911BusinessLoans.com', img:'smallbiz', c:'#123A63', tag:'Fast-response small business funding',
+ {id:'911biz', n:'911BusinessLoans', d:'911BusinessLoans.com', img:'smallbiz', c:'#123A63', logo:'911businessloans', tag:'Fast-response small business funding',
   desc:'911BusinessLoans is a small business funding marketplace that matches owners with lenders and funding options. Its inquiries are handled by agents trained in business lending conversations.',
   verts:['Working capital','Equipment financing','Lines of credit','SBA loan inquiries','Merchant cash advance','Lender follow-up']}
 ],

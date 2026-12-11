@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 340 80" role="img" aria-label="StudentCarta">
+  <rect x="6" y="6" width="68" height="68" rx="16" fill="#0FA36B"/>
+  <circle cx="40" cy="40" r="26" fill="none" stroke="#FFFFFF" stroke-opacity=".22" stroke-width="2"/>
+  <path d="M 40 16 L 50 40 L 40 40 Z" fill="#FFFFFF"/>
+  <path d="M 40 16 L 30 40 L 40 40 Z" fill="#FFFFFF" fill-opacity=".55"/>
+  <path d="M 30 40 L 40 64 L 40 40 Z" fill="#073E29"/>
+  <path d="M 50 40 L 40 64 L 40 40 Z" fill="#073E29" fill-opacity=".55"/>
+  <circle cx="40" cy="40" r="4" fill="#FFFFFF"/>
+  <circle cx="40" cy="40" r="2" fill="#0FA36B"/>
+  <text x="90" y="52" font-family="'Inter','Segoe UI',system-ui,-apple-system,sans-serif" font-size="30" font-weight="800" fill="#0A2342" letter-spacing="-0.6">Student<tspan fill="#0FA36B">Carta</tspan></text>
+</svg>

@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 340 80" role="img" aria-label="Healthnet360">
+  <rect x="6" y="6" width="68" height="68" rx="16" fill="#1A5FD0"/>
+  <circle cx="40" cy="40" r="26" fill="none" stroke="#FFFFFF" stroke-opacity=".22" stroke-width="2"/>
+  <circle cx="40" cy="14" r="3.2" fill="#FFFFFF"/>
+  <rect x="34" y="22" width="12" height="36" rx="3" fill="#FFFFFF"/>
+  <rect x="22" y="34" width="36" height="12" rx="3" fill="#FFFFFF"/>
+  <text x="90" y="52" font-family="'Inter','Segoe UI',system-ui,-apple-system,sans-serif" font-size="30" font-weight="800" fill="#0A2342" letter-spacing="-0.6">Healthnet<tspan fill="#1A5FD0" font-weight="900">360</tspan></text>
+</svg>
