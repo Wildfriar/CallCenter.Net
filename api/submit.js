@@ -3,7 +3,7 @@
  *
  * Operating modes:
  *   - Always logs the submission to Vercel function logs so nothing is ever lost.
- *   - If RESEND_API_KEY is set, emails MAIL_TO (default hello@callconnect.net)
+ *   - If RESEND_API_KEY is set, emails MAIL_TO (default info@CallCenter.net)
  *     from MAIL_FROM (default onboarding@resend.dev) via the Resend API.
  *   - If SLACK_WEBHOOK_URL is set, posts a formatted summary to that Slack channel.
  */
@@ -24,7 +24,7 @@ function format(body) {
 async function sendEmail(formatted) {
   const key = process.env.RESEND_API_KEY;
   if (!key) return { skipped: 'no RESEND_API_KEY' };
-  const to = process.env.MAIL_TO || 'hello@callconnect.net';
+  const to = process.env.MAIL_TO || 'info@CallCenter.net';
   const from = process.env.MAIL_FROM || 'onboarding@resend.dev';
   const r = await fetch('https://api.resend.com/emails', {
     method: 'POST',

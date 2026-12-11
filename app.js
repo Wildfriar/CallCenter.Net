@@ -245,6 +245,7 @@ function notFound(){return pageHead('Page not found','That page doesn’t exist.
 
 /* ---------- forms ---------- */
 function okMsg(h,p){return `<div class="ok"><div class="tick">✓</div><h3>${h}</h3><p style="color:#516173">${p}</p></div>`}
+function failMsg(){return `<div class="ok"><div class="tick" style="background:#FFEAE4;color:#C0392B">!</div><h3>Something went wrong.</h3><p style="color:#516173">We couldn’t send your request from the browser. Please email us directly at <a href="mailto:info@CallCenter.net">info@CallCenter.net</a> and we’ll pick it up from there.</p></div>`}
 async function submitForm(type,data){
  try{const r=await fetch('/api/submit',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({formType:type,...data})});return r.ok}catch(e){return false}
 }
@@ -262,11 +263,11 @@ function partners(){return pageHead('New partner enquiry','Run a call center or 
  <h3 style="margin-top:28px">Your contact details</h3><div class="fg"><label>Full name<input required autocomplete="name"></label><label>Title<input></label><label>Email<input type="email" required autocomplete="email"></label><label>Phone<input type="tel" autocomplete="tel"></label><label class="full">Tell us about your best programs<textarea></textarea></label><label class="full cbx"><input type="checkbox" required> I confirm the information is accurate and accept the Partner Terms and Privacy Policy.</label></div><div class="ferr"></div><button class="btn btn-p" style="margin-top:18px">Submit application</button></form>
  <aside class="aside"><h3>Why partner with us</h3><ul class="checks" style="font-size:15px"><li><span>Programs from businesses ready to outsource</span></li><li><span>Access to house brand programs in healthcare, education and business lending</span></li><li><span>AI + human programs with Xovra.ai</span></li><li><span>No cost to apply</span></li></ul><div class="mini">${seal()}<span><b style="color:#0A2342">Official Call Partner of Xovra.ai</b></span></div></aside></div></section>`}
 function careers(){return pageHead('Careers &amp; job information','Interested in working on customer support, sales or AI programs? Tell us about yourself.','agent',[['Resources'],['Careers']])+`<section class="sec"><div class="wrap side"><form class="form" id="jf" novalidate><h3>Job inquiry</h3><div class="fg"><label>Full name<input required autocomplete="name"></label><label>Email<input type="email" required autocomplete="email"></label><label>Country<input required></label><label>Role you’re interested in<select required><option value="">Choose…</option><option>Customer service agent</option><option>Sales agent</option><option>Technical support</option><option>Team leader / supervisor</option><option>Other</option></select></label><label>Languages<input></label><label>Remote or on-site<select><option>Either</option><option>Remote</option><option>On-site</option></select></label><label class="full">About your experience<textarea></textarea></label><label class="full cbx"><input type="checkbox" required> I accept the Privacy Policy.</label></div><div class="ferr"></div><button class="btn btn-p" style="margin-top:18px">Send inquiry</button></form>${aside('Run a call center?','Tell us about your center and the programs you run best.').replace('href="#get-matched">Get a Free Quote','href="#partners">Become a Partner')}</div></section>`}
-function contact(){return pageHead('Contact us','Questions about finding a call center, our house brands or partnering with us? Send us a message.','phone',[['Contact']])+`<section class="sec"><div class="wrap side"><form class="form" id="cf" novalidate><div class="fg"><label>Full name<input required autocomplete="name"></label><label>Email<input type="email" required autocomplete="email"></label><label>Company<input autocomplete="organization"></label><label>Topic<select required><option value="">Choose…</option><option>Finding a call center</option><option>House brands</option><option>Becoming a partner</option><option>Xovra.ai partnership</option><option>Media</option><option>Other</option></select></label><label class="full">Message<textarea required></textarea></label><label class="full cbx"><input type="checkbox" required> I accept the Privacy Policy.</label></div><div class="ferr"></div><button class="btn btn-p" style="margin-top:18px">Send message</button></form><aside class="aside"><h3>Other ways to reach us</h3><p style="font-size:15px;color:#516173">Email <a href="mailto:hello@callconnect.net">hello@callconnect.net</a></p><p style="font-size:15px;color:#516173">Call centers: use the <a href="#partners">New Partner form</a>.</p><a class="btn btn-p" href="#get-matched">Get a Free Quote</a><div class="mini">${seal()}<span><b style="color:#0A2342">Official Call Partner of Xovra.ai</b></span></div></aside></div></section>`}
+function contact(){return pageHead('Contact us','Questions about finding a call center, our house brands or partnering with us? Send us a message.','phone',[['Contact']])+`<section class="sec"><div class="wrap side"><form class="form" id="cf" novalidate><div class="fg"><label>Full name<input required autocomplete="name"></label><label>Email<input type="email" required autocomplete="email"></label><label>Company<input autocomplete="organization"></label><label>Topic<select required><option value="">Choose…</option><option>Finding a call center</option><option>House brands</option><option>Becoming a partner</option><option>Xovra.ai partnership</option><option>Media</option><option>Other</option></select></label><label class="full">Message<textarea required></textarea></label><label class="full cbx"><input type="checkbox" required> I accept the Privacy Policy.</label></div><div class="ferr"></div><button class="btn btn-p" style="margin-top:18px">Send message</button></form><aside class="aside"><h3>Other ways to reach us</h3><p style="font-size:15px;color:#516173">Email <a href="mailto:info@CallCenter.net">info@CallCenter.net</a></p><p style="font-size:15px;color:#516173">Call centers: use the <a href="#partners">New Partner form</a>.</p><a class="btn btn-p" href="#get-matched">Get a Free Quote</a><div class="mini">${seal()}<span><b style="color:#0A2342">Official Call Partner of Xovra.ai</b></span></div></aside></div></section>`}
 const LEGAL={
  privacy:{t:'Privacy Policy',sub:'How CallConnect.Net collects, uses and protects your information.',body:`
   <p><em>Last updated December 11, 2026.</em> We review this policy regularly and will post material changes here.</p>
-  <h2>Who we are</h2><p>CallConnect.Net ("we", "us") operates this website and provides outsourced contact center, AI and back-office services to businesses. If you have questions about this policy, email <a href="mailto:privacy@callconnect.net">privacy@callconnect.net</a>.</p>
+  <h2>Who we are</h2><p>CallConnect.Net ("we", "us") operates this website and provides outsourced contact center, AI and back-office services to businesses. If you have questions about this policy, email <a href="mailto:info@CallCenter.net">info@CallCenter.net</a>.</p>
   <h2>What we collect</h2>
   <ul>
    <li><b>Information you give us</b> through the Get a Free Quote, New Partner, Careers and Contact forms: your name, work email, phone number, company, website and the details you share about your program or application.</li>
@@ -283,13 +284,13 @@ const LEGAL={
   <h2>Who we share it with</h2><p>We share personal information only with trusted service providers who help us run the business — for example, email, analytics, customer-relationship, cloud hosting and payment providers. They act under written agreements and only for the purposes we authorise. We do not sell personal information.</p>
   <h2>Where it lives</h2><p>Our systems and providers are based primarily in the United States. If you contact us from another country, your information is transferred to and processed in the United States under appropriate safeguards.</p>
   <h2>How long we keep it</h2><p>We keep enquiry and contact information for as long as the relationship is active, and for a reasonable period afterwards to meet legal and operational needs. Candidate information is kept only as long as needed for the role and any future openings you consent to.</p>
-  <h2>Your rights</h2><p>Depending on where you live, you may have the right to access, correct, delete, restrict, port or object to our use of your personal information, and to withdraw consent. To exercise any of these, email <a href="mailto:privacy@callconnect.net">privacy@callconnect.net</a>. We will respond within the time our local law requires.</p>
+  <h2>Your rights</h2><p>Depending on where you live, you may have the right to access, correct, delete, restrict, port or object to our use of your personal information, and to withdraw consent. To exercise any of these, email <a href="mailto:info@CallCenter.net">info@CallCenter.net</a>. We will respond within the time our local law requires.</p>
   <p><b>California residents (CCPA/CPRA):</b> we do not sell or share personal information for cross-context behavioural advertising, and we do not use sensitive personal information for inferring characteristics.</p>
   <p><b>EU/UK residents (GDPR/UK GDPR):</b> our lawful bases are legitimate interests, your consent where required, and performance of a contract. You can also complain to your supervisory authority.</p>
   <h2>Security</h2><p>We use administrative, technical and physical safeguards appropriate to the sensitivity of the information. No system is perfectly secure, so we also train our team, limit access on a need-to-know basis and review providers.</p>
   <h2>Children</h2><p>The site is not intended for children under 16 and we do not knowingly collect their information.</p>
   <h2>Changes to this policy</h2><p>When we make material changes we will update the date above and, where appropriate, let affected users know by other means.</p>
-  <h2>Contact</h2><p>CallConnect.Net · <a href="mailto:privacy@callconnect.net">privacy@callconnect.net</a> · <a href="mailto:hello@callconnect.net">hello@callconnect.net</a></p>`},
+  <h2>Contact</h2><p>CallConnect.Net · <a href="mailto:info@CallCenter.net">info@CallCenter.net</a> · <a href="mailto:info@CallCenter.net">info@CallCenter.net</a></p>`},
  terms:{t:'Terms of Use',sub:'The terms that apply when you use this website.',body:`
   <p><em>Last updated December 11, 2026.</em></p>
   <h2>Agreement to these terms</h2><p>By using CallConnect.Net ("the site") you agree to these terms. If you do not agree, please do not use the site.</p>
@@ -309,7 +310,7 @@ const LEGAL={
   <h2>Indemnity</h2><p>You agree to indemnify and hold CallConnect.Net harmless from claims arising out of your violation of these terms or your misuse of the site.</p>
   <h2>Governing law</h2><p>These terms are governed by the laws of the State of Delaware, United States, without regard to its conflict-of-laws rules. Any dispute arising under them is subject to the exclusive jurisdiction of the state and federal courts sitting in Delaware.</p>
   <h2>Changes</h2><p>We may update these terms from time to time. The "last updated" date shows when. Continued use of the site after a change means you accept the updated terms.</p>
-  <h2>Contact</h2><p>Questions about these terms: <a href="mailto:hello@callconnect.net">hello@callconnect.net</a>.</p>`},
+  <h2>Contact</h2><p>Questions about these terms: <a href="mailto:info@CallCenter.net">info@CallCenter.net</a>.</p>`},
  cookies:{t:'Cookie Policy',sub:'What we store on your device, and how to manage it.',body:`
   <p><em>Last updated December 11, 2026.</em></p>
   <h2>What cookies are</h2><p>Cookies are small text files that a website places on your device. Similar technologies include local storage, pixels and SDKs. We use "cookie" below to cover all of them.</p>
@@ -326,16 +327,16 @@ const LEGAL={
   <h2>Cookies set by partners</h2><p>We embed fonts from Google Fonts, which may make a request to Google's servers; see <a href="https://policies.google.com/privacy" rel="noopener">Google's Privacy Policy</a>. No advertising cookies are set by this site.</p>
   <h2>How to manage cookies</h2><p>You can accept or decline non-essential cookies using the banner at the bottom of the site. To change your choice later, clear <code>cc_consent</code> from your browser's site data. You can also control cookies through your browser settings.</p>
   <h2>Do Not Track</h2><p>We honour the "Do Not Track" and "Global Privacy Control" signals where offered by your browser by treating them as a decline of non-essential cookies.</p>
-  <h2>Contact</h2><p>Questions: <a href="mailto:privacy@callconnect.net">privacy@callconnect.net</a>.</p>`}};
+  <h2>Contact</h2><p>Questions: <a href="mailto:info@CallCenter.net">info@CallCenter.net</a>.</p>`}};
 function legal(kind){const L=LEGAL[kind]||LEGAL.privacy;return pageHead(L.t,L.sub,'office',[[L.t]])+`<section class="sec"><div class="wrap prose">${L.body}</div></section>`}
 
 /* ---------- footer ---------- */
-$('#foot').innerHTML=`<div class="wrap"><div class="fgrid"><div><a class="logo" href="#home">${LOGO}<span>CallConnect<b>.Net</b></span></a><p>Call center, AI and back office services for growing businesses.</p><div class="fseal">${seal()}<div><b>Official Call Partner</b>of Xovra.ai</div></div></div>
+$('#foot').innerHTML=`<div class="wrap"><div class="fgrid"><div><a class="logo" href="#home">${LOGO}<span>CallConnect<b>.Net</b></span></a><p>Call center, AI and back office services for growing businesses.</p><address style="font-style:normal;font-size:14px;color:#b9cde3;margin:14px 0;line-height:1.7"><a href="mailto:info@CallCenter.net" style="display:inline">info@CallCenter.net</a></address><div class="fseal">${seal()}<div><b>Official Call Partner</b>of Xovra.ai</div></div></div>
  <div><h4>Quick links</h4><a href="#services">Services</a><a href="#industries">Industries</a><a href="#faqs">FAQs</a><a href="#blog">Blog</a><a href="#cookies">Cookie Policy</a></div>
  <div><h4>House brands</h4>${D.brands.map(b=>`<a href="#house-brands/${b.id}">${b.n}</a>`).join('')}<a href="#xovra">Xovra.ai partnership</a></div>
  <div><h4>About us</h4><a href="#why-callconnect">Why CallConnect.Net</a><a href="#about">About Us</a><a href="#expertise">Our Team &amp; Expertise</a><a href="#how-it-works">How It Works</a><a href="#costs">Call Center Costs</a><a href="#careers">Job Information</a></div>
- <div><h4>Contact us</h4><a href="#contact">Contact</a><a href="#get-matched">Free Strategy Session</a><a href="#partners">New Partner Enquiry</a><a href="mailto:hello@callconnect.net">hello@callconnect.net</a></div></div>
- <div class="fbot"><span>© 2026 CallConnect.Net. All rights reserved.</span><div><a href="#privacy">Privacy Policy</a><a href="#terms">Terms of Use</a><a href="#cookies">Cookies</a></div></div></div>`;
+ <div><h4>Contact us</h4><a href="#contact">Contact</a><a href="#get-matched">Free Strategy Session</a><a href="#partners">New Partner Enquiry</a><a href="mailto:info@CallCenter.net">info@CallCenter.net</a></div></div>
+ <div class="fbot"><span>© ${new Date().getFullYear()} CallConnect.Net. All rights reserved.</span><div><a href="#privacy">Privacy Policy</a><a href="#terms">Terms of Use</a><a href="#cookies">Cookies</a></div></div></div>`;
 
 /* ---------- router ---------- */
 function currentHash(){
@@ -373,12 +374,14 @@ var GS=1;function gmInit(){GS=1;const f=$('#gm');if(!f)return;const show=()=>{f.
   if(GS<3){GS++;show();f.scrollIntoView({behavior:'smooth'});return}
   if(!check(f.querySelector('[data-step="3"]'))){$('#gmerr').textContent='Please fill in the highlighted fields.';return}
   const fn=f.fn.value.trim();$('#gmNext').disabled=true;$('#gmNext').textContent='Sending…';
-  await submitForm('quote',serialize(f));
-  f.innerHTML=okMsg('Thanks, '+esc(fn)+'. Your request is in.','An advisor will review your needs and email you within one business day with next steps.')};show()}
+  const ok=await submitForm('quote',serialize(f));
+  if(ok)f.innerHTML=okMsg('Thanks, '+esc(fn)+'. Your request is in.','An advisor will review your needs and email you within one business day with next steps.');
+  else f.innerHTML=failMsg()};show()}
 document.addEventListener('submit',async e=>{const f=e.target;if(!['pf','jf','cf'].includes(f.id))return;e.preventDefault();if(!check(f)){f.querySelector('.ferr').textContent='Please fill in the highlighted fields.';return}
  const btn=f.querySelector('button[type="submit"],button.btn-p');if(btn){btn.disabled=true;btn.textContent='Sending…'}
- await submitForm(f.id==='pf'?'partner':f.id==='jf'?'career':'contact',serialize(f));
- f.innerHTML=okMsg(f.id==='pf'?'Application received':f.id==='jf'?'Inquiry received':'Message sent',f.id==='pf'?'We review every partner application and will follow up by email.':'Thanks for reaching out. We’ll reply by email.')});
+ const ok=await submitForm(f.id==='pf'?'partner':f.id==='jf'?'career':'contact',serialize(f));
+ if(ok)f.innerHTML=okMsg(f.id==='pf'?'Application received':f.id==='jf'?'Inquiry received':'Message sent',f.id==='pf'?'We review every partner application and will follow up by email.':'Thanks for reaching out. We’ll reply by email.');
+ else f.innerHTML=failMsg()});
 
 /* ---------- cookie consent + analytics gate ---------- */
 (function(){

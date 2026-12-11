@@ -217,6 +217,15 @@ async function renderOne(route) {
     `User-agent: *\nAllow: /\n\nSitemap: ${SITE}/sitemap.xml\n`
   );
 
+  // 404 page — Vercel serves this for any unknown clean URL
+  await renderOne({ path: '/404', title: 'Page not found — CallConnect.Net', desc: 'The page you asked for doesn’t exist. Try the menu, search, or return home.' });
+
+  // Copy favicon assets if present at project root
+  for (const f of ['favicon.svg', 'favicon.ico', 'favicon-32.png', 'apple-touch-icon.png']) {
+    const src = path.join(ROOT, f);
+    if (fs.existsSync(src)) cp(src, path.join(OUT, f));
+  }
+
   // Remove the raw shell we copied — pre-rendered index.html took its place
   const shell = path.join(OUT, 'index.shell.html');
   if (fs.existsSync(shell)) fs.unlinkSync(shell);
